@@ -23,4 +23,5 @@ jobs:
         with:
          issue-number: ${{ github.event.issue.number }}
          body: ${{ steps.get-joke.outputs.joke }}
-         echo "::warning file=app.js,line=1,col=5,endColumn=7,title=FOO-BAR::Missing semicolon"
+      - name: Emit warn annotation
+        run: echo "::warning file=app.js,line=1,col=5,endColumn=7,title=FOO-BAR::Missing semicolon"
