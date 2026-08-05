@@ -24,4 +24,8 @@ jobs:
          issue-number: ${{ github.event.issue.number }}
          body: ${{ steps.get-joke.outputs.joke }}
       - name: Emit warn annotation
-        run: echo "::warning file=app.js,line=1,col=5,endColumn=7,title=FOO-BAR::Missing semicolon"
+        run: echo "::warning file=src/main.js,line=1,col=5,endColumn=7,title=Joke action::${{ steps.get-joke.outputs.joke }}"
+      - name: Emit error annotation
+        run: echo "::error file=src/main.js,line=2,col=1,endColumn=5,title=Joke action::${{ steps.get-joke.outputs.joke }}"
+      - name: Emit notice annotation
+        run: echo "::notice file=src/main.js,line=3,col=1,endColumn=5,title=Joke action::${{ steps.get-joke.outputs.joke }}"
