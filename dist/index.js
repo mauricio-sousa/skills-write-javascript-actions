@@ -70482,7 +70482,10 @@ function getIDToken(aud) {
 
 
 async function run() {
+  const name = getInput("name") || "there";
   const joke = await src_joke();
+
+  console.log(`Hello ${name}!`);
   console.log(joke);
   setOutput("joke", joke);
 }

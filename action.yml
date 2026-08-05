@@ -1,6 +1,11 @@
 name: "Joke Action"
 description: "Fetches a random joke and exposes it as an output"
 
+inputs:
+  name:
+    description: "Nome a ser exibido"
+    required: false
+
 outputs:
   joke:
     description: "The fetched joke text"

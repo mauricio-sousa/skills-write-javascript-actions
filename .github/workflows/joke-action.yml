@@ -2,30 +2,45 @@ name: Joke Action
 run-name: Dad Joke for issue ${{ github.event.issue.number }} by ${{ github.event.comment.user.login }}
 
 on:
- issue_comment:
-   types: [created]
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
 
 permissions:
- issues: write
- contents: read
+  issues: write
+  contents: read
 
 jobs:
   joke:
-    if: startsWith(github.event.comment.body, '/joke')
+    if: startsWith(github.event.comment.body, '/joke') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+
       - name: Get Joke
         id: get-joke
         uses: ./
+        with:
+          name: ${{ github.event.inputs.name || github.event.comment.user.login }}
+
       - name: Create comment
+        if: github.event_name == 'issue_comment'
         uses: peter-evans/create-or-update-comment@v5
         with:
-         issue-number: ${{ github.event.issue.number }}
-         body: ${{ steps.get-joke.outputs.joke }}
+          issue-number: ${{ github.event.issue.number }}
+          body: ${{ steps.get-joke.outputs.joke }}
+
+      - name: Show joke in job summary
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          echo "## Dad Joke" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ steps.get-joke.outputs.joke }}" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Emit warn annotation
         run: echo "::warning file=src/main.js,line=1,col=5,endColumn=7,title=Joke action::${{ steps.get-joke.outputs.joke }}"
+
       - name: Emit error annotation
         run: echo "::error file=src/main.js,line=2,col=1,endColumn=5,title=Joke action::${{ steps.get-joke.outputs.joke }}"
+
       - name: Emit notice annotation
         run: echo "::notice file=src/main.js,line=3,col=1,endColumn=5,title=Joke action::${{ steps.get-joke.outputs.joke }}"
